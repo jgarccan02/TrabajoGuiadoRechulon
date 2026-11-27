@@ -1,0 +1,36 @@
+EKF SUPERMERCADO + CONTROL REACTIVO LIDAR (v8)
+==============================================
+
+CAMBIOS v8
+- Ahora el modo BORDE mantiene la decision de rodear el obstaculo.
+  No conmuta al modo RUTA por un pico aislado del LiDAR frontal.
+- Mientras rodea el obstaculo puede ordenar avance independiente de vRef,
+  que en v7 tendia a cero cuando la meta estaba al costado del robot.
+- Frenado basado en el corredor inflado por el radio del robot y
+  comprobacion predictiva del movimiento contra puntos del LiDAR.
+- Se actualiza una pose auxiliar de control cada 0.1 s solo con comandos;
+  el EKF por odometria y balizas sigue a 0.5 s y no cambia.
+- Anti bloqueo: si no puede abandonar la pared en el tiempo maximo,
+  detiene la navegacion en vez de seguir girando indefinidamente.
+
+CÓMO PROBAR
+1. Abrir supermercado_apolo.xml en Apolo.
+2. Ejecutar diagnostico_lidar_apolo y confirmar el sentido de los haces,
+   numero de rayos y apertura angular. IMPORTANTE: el PDF ApoloPort
+   no indica los angulos inicial y final exactos del sensor.
+3. Ejecutar prueba_control_lidar_sin_apolo.
+4. Ejecutar kalman_supermercado_reactivo.
+
+DIAGNOSTICOS
+- Por consola: LiDAR frente y paso libre teniendo en cuenta la huella.
+- Figura 4: velocidad, distancia y estado de evasion.
+
+SEGURIDAD / LIMITACIONES
+- El campo de vision -135 a +135 grados y el radio seguro 0.44 m son
+  HIPOTESIS configurables; comprobarlas con el sensor y geometria reales.
+- No hay garantias de evitar todas las colisiones ni de resolver un
+  laberinto o destinos inaccesibles; es control local sin mapa global.
+- Sin puntos validos del LiDAR delante, el programa detiene el movimiento.
+- Si Apolo devuelve false al movimiento, para el robot y termina la prueba.
+- El LiDAR solo ve lo que queda dentro de su FOV y de las superficies
+  detectables. Se recomienda supervisar la primera ejecucion.
