@@ -3,23 +3,17 @@ close all;clc;clear all
 % Antes de ejecutar:
 %   1. Abrir supermercado_apolo.xml en Apolo.
 %   2. Tener en el path de MATLAB la carpeta con las funciones apolo*.m que vienen con Apolo.
-%   3. ekf_update_corregido.m en esta misma carpeta.
-%
-% Apolo mueve el robot, genera la odometria (con su ruido) y mide las balizas.
-% REVISION v5: trayectoria de odometria integrada desde Xini.
-% Evita asumir que las componentes x,y crudas estan en ejes globales.
-% No cambia la prediccion ni la correccion EKF.
-% MATLAB predice con la odometria y corrige con las balizas que ve el laser.
-% La pose real (apoloGetLocationMRobot) se usa SOLO para las graficas, nunca en el filtro.
+%   3. ekf_update.m en esta misma carpeta.
+
+% IMPORTANTE: Ejecutar iniciar.m antes que este, ya que tiene el path a las
+% funciones de apolo
 
 robot = 'Pioneer3AT';
 laser = 'LMS100';
-rutaApolo = 'C:\Users\Usuarie\Desktop\Apolo\Matlab';
-if exist(rutaApolo,'dir'), addpath(rutaApolo); end
 assert(exist('apoloGetOdometry','file')~=0, ...
        'No encuentro las funciones de Apolo. Ajusta rutaApolo.');
 
-%% Trayectoria circular (la del ejemplo), por la zona libre delante de las estanterias
+%% Trayectoria circular
 velocidadL = 0.2; % velocidad lineal [m/s]
 timestep = 0.5; % periodo del filtro [s]
 subpasos = 5; % Apolo mueve en pasos de 0.1 s para no "saltarse" obstaculos
@@ -49,14 +43,14 @@ Pxini = 0.05;  Pyini = 0.05;  Pthetaini = 0.01;
 Pk = diag([Pxini Pyini Pthetaini]);
 
 %% Modelo de observacion: balizas del supermercado
-R_dist  = 1.6250e-04;    % varianza de la distancia medida [m^2]   (PROVISIONAL: calibrar el LMS100)
-R_ang   = 2.9957e-04;    % varianza del angulo medido      [rad^2] (PROVISIONAL: calibrar el LMS100)
-l_laser = 0.1;        % IMPORTANTE: comprobar desplazamiento en XML [m]
-yaw_laser = 0;       % IMPORTANTE: comprobar orientacion del laser en XML [rad]
+R_dist  = 1.6250e-04; % varianza de la distancia medida [m^2] (PROVISIONAL: calibrar el LMS100)
+R_ang   = 2.9957e-04; % varianza del angulo medido [rad^2] (PROVISIONAL: calibrar el LMS100)
+l_laser = 0.1; % comprobar desplazamiento en XML [m]
+yaw_laser = 0; % comprobar orientacion del laser en XML [rad]
 unidad_angulo = 'rad'; % cambiar a 'deg' si Apolo devuelve grados
-idOffset = 0;        % 0 si los ID de Apolo empiezan en 1; 1 si empiezan en 0
+idOffset = 0; % 0 si los ID de Apolo empiezan en 1; 1 si empiezan en 0
 
-% Fila i = [x y] de la baliza con mark_id i (supermercado_apolo.xml)
+% Fila i = [x y] de la baliza con mark_id i
 B = [
      2.640  11.290   % B001
      3.400  11.290   % B002
@@ -131,27 +125,18 @@ Xodometria = zeros(3,nPasos);
 Xpredicho  = zeros(3,nPasos);
 primerDiagnostico = false;
 
-% IMPORTANTE: el resultado de Apolo suele ser un vector FILA 1x3.
-% La muestra actual se convierte a columna en el bucle. Si la anterior
-% queda como fila, MATLAB hace expansion implicita al restarlas (2x2),
-% y el primer incremento de la prediccion es completamente incorrecto.
 odo_prev = apoloGetOdometry(robot);
-odo_prev = odo_prev(:);                    % FIX CLAVE: siempre 3x1
+odo_prev = odo_prev(:);
 assert(numel(odo_prev)>=3 && all(isfinite(odo_prev(1:3))), ...
     'Odometria inicial de Apolo invalida');
 odo_prev = odo_prev(1:3);
 
-% Referencia odometrica independiente del EKF: "dead reckoning".
-% Integramos distancia recorrida dd y giro dth, ambos obtenidos de Apolo,
-% desde la pose inicial Xini. NUNCA usamos balizas ni pose real en Xodo.
-% Esta forma no presupone que (odo(1),odo(2)) esten en ejes globales.
 odo_referencia = odo_prev;  % solo para comprobar el primer incremento
 Xodo = Xini;
 fprintf('Odometria inicial: [%.3f, %.3f, %.3f]; pose inicial: [%.3f, %.3f, %.3f]\n', ...
         odo_referencia, Xini);
 
 for l = 1:nPasos
-    % Apolo mueve el robot (comando del controlador / teleoperacion)
     choque = false;
     for s = 1:subpasos
         if ~apoloMoveMRobot(robot, [velocidadL velocidadA], timestep/subpasos)
@@ -174,7 +159,7 @@ for l = 1:nPasos
         break
     end
 
-    % Odometria de Apolo: incremento desde la lectura anterior
+    % Odometria de Apolo
     odo = apoloGetOdometry(robot);
     odo = odo(:);
     assert(numel(odo)>=3 && all(isfinite(odo(1:3))), ...
@@ -184,10 +169,7 @@ for l = 1:nPasos
     deltaOdo = odo(1:2)-odo_prev(1:2);   % 2x1: nunca matriz 2x2
     assert(isequal(size(deltaOdo),[2 1]), ...
         'El incremento de odometria debe ser 2x1');
-    % El modulo no depende del marco angular de la odometria de Apolo.
-    % Como esta trayectoria solo avanza hacia delante, el signo es conocido.
-    % La version anterior proyectaba sobre el yaw odometrico, lo que
-    % podia anular casi todo el desplazamiento si los marcos no coincidian.
+
     dd = sign(velocidadL) * hypot(deltaOdo(1), deltaOdo(2));
     if l <= 3
         fprintf('Paso %d: dodo=[%+.4f,%+.4f] m, dd=%+.4f m, dtheta=%+.4f rad\n', ...
@@ -208,7 +190,7 @@ for l = 1:nPasos
     odo_prev = odo;
     Uk = [dd; dth];
 
-    % SOLO odometria (sin balizas, sin EKF): integra sus propios incrementos.
+    % SOLO odometria (sin balizas, sin EKF)
     theta_medio_odo = Xodo(3) + dth/2;
     Xodo(1:2) = Xodo(1:2) + dd*[cos(theta_medio_odo); sin(theta_medio_odo)];
     Xodo(3) = atan2(sin(Xodo(3)+dth),cos(Xodo(3)+dth));
@@ -249,11 +231,10 @@ for l = 1:nPasos
         end
     end
 
-    [Xk, Pk, info] = ekf_update_corregido(X_k, P_k, lm, B, ...
+    [Xk, Pk, info] = ekf_update(X_k, P_k, lm, B, ...
                          R_dist, R_ang, l_laser, yaw_laser, unidad_angulo);
 
-    % Muestra una medida real frente a la prevista para detectar problemas
-    % de unidades, orientacion del laser o correspondencia ID <-> mapa.
+    % Muestra una medida real frente a la prevista
     if ~primerDiagnostico && ~isempty(info.muestra)
         v = info.muestra;
         fprintf(['Primer ID %d: distancia medida=%.3f m, prevista=%.3f m; ' ...
@@ -279,8 +260,7 @@ for l = 1:nPasos
     Xreal(:,l)      = [p(1); p(2); p(4)];
     Xestimado(:,l)  = Xk;
     Xpredicho(:,l)  = X_k;
-    % Trayectoria odometrica independiente, expresada en marco global
-    % a partir de Xini. No contiene ninguna correccion con balizas.
+    % Trayectoria odometrica independiente
     Xodometria(:,l) = Xodo;
     Pacumulado(:,l) = diag(Pk);
     nVistas(l)      = info.nDetectadas;
@@ -296,7 +276,7 @@ obst = [ 2.65  3.39 11.30 14.65;   5.90  6.64 11.30 14.65;   9.15  9.89 11.30 14
          3.85  5.35  2.45  3.19;  10.65 12.15  2.45  3.19 ];
 
 figure(1);
-clf(1);  % Borra las trayectorias de ejecuciones anteriores
+clf(1); % Borra las trayectorias de ejecuciones anteriores
 
 subplot(2,2,1);
 hold on;
@@ -321,7 +301,7 @@ xlabel('t (muestras)'); ylabel('Y (m)');
 subplot(2,2,4); plot(t, ang(Xreal(3,:)), 'k', t, Xestimado(3,:), 'g');
 xlabel('t (muestras)'); ylabel('\theta (rad)');
 
-% Error con bandas de +-3 sigma: si el error se sale a menudo, Q o R estan mal calibradas
+% Error con bandas de +-3 sigma
 figure(2);
 err = [Xestimado(1,:)-Xreal(1,:); Xestimado(2,:)-Xreal(2,:); ang(Xestimado(3,:)-Xreal(3,:))];
 nombres = {'Error X (m)', 'Error Y (m)', 'Error \theta (rad)'};

@@ -1,0 +1,14 @@
+# Autoguardados y temporales de MATLAB
+*.asv
+*.m~
+*.mex*
+slprj/
+
+# Resultados que se generan al ejecutar (graficas, datos)
+*.mat
+*.fig
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

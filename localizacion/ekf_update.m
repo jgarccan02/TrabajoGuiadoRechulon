@@ -1,4 +1,4 @@
-function [X, P, info] = ekf_update_corregido(X, P, lm, B, R_dist, R_ang, l_laser, yaw_laser, unidad_angulo)
+function [X, P, info] = ekf_update(X, P, lm, B, R_dist, R_ang, l_laser, yaw_laser, unidad_angulo)
 % EKF de localizacion 2D con balizas conocidas (distancia + angulo).
 %
 % X = [x; y; theta] en m, m, rad; P = covarianza 3x3.

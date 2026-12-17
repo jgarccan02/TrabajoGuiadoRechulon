@@ -279,8 +279,7 @@
       </face>
     </PrismaticPart>
     <Pioneer3ATSim name="Pioneer3AT" id="13">
-      <position>{8,1.1,0}</position>
-      <!--yaw = pi/2: mira hacia +y, hacia el interior del supermercado-->
+      <position>{6.15,2.82,0}</position>      <!--yaw = pi/2: mira hacia +y, hacia el interior del supermercado-->
       <orientation>{0,0,1.5708}</orientation>
     </Pioneer3ATSim>
     <!--Sensor Sick LMS100Sim: sintaxis documentada en EjemploUso.pdf pagina 4; posicion relativa a Pioneer3AT.-->

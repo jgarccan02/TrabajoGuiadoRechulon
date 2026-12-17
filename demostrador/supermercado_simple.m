@@ -4,19 +4,19 @@ function supermercado_simple()
 % El robot va al centro de un lateral de cada estanteria y vuelve a la base.
 % Se repite para las 8 estanterias (16 trayectos).
 %
-% Solo hacen falta este archivo, supermercado_apolo.xml y las funciones
-% apolo*.m instaladas con el simulador. Ejecutar: supermercado_simple
+% Mundo: mundos/supermercado_obstaculo.xml. Ejecutar: supermercado_simple
 %
 % Para ver las rutas sin mover el robot, poner soloPlanificar = true.
 % El LiDAR tiene FOV de 270 grados, de -135 (derecha) a +135 (izquierda).
 % IMPORTANTE: las medidas LiDAR NO se incorporan al mapa A*.
 % A* se calcula una sola vez por etapa; el LiDAR rodea obstaculos localmente.
 
+% IMPORTANTE: Ejecutar iniciar.m antes que este, ya que tiene el path a las
+% funciones de apolo
+
 clc; close all;
 robot = 'Pioneer3AT';
 laser = 'LMS100';
-carpetaApolo = 'C:\Users\Usuarie\Desktop\Apolo\Matlab';
-if isfolder(carpetaApolo), addpath(carpetaApolo); end
 
 soloPlanificar = false;  % true: mostrar las 16 rutas sin usar Apolo
 base = [8.8117; 4.2; pi/2];
@@ -31,16 +31,6 @@ maxPasosEtapa = 650;
 % Si el robot no consigue avanzar, se detiene y guarda un diagnostico.
 segundosSinAvance = 20;
 
-% Obstaculo que se mueve. NO forma parte del mapa del A*.
-% Se vera como una caja naranja en Apolo.
-activarMovil = true;
-movil.nombre = 'OBSTACULO_MOVIL';
-movil.y = 5.45;           % delante de los pasillos hacia E2 y E3
-movil.xMin = 8.10;        % extremos del recorrido horizontal
-movil.xMax = 8.75;
-movil.velocidad = 0.075;  % m/s: despacio para que el LiDAR reaccione
-movil.distMinima = 0.85; % no acercar la caja al robot al moverla
-
 % LiDAR: angulos y huella aproximada del robot.
 % Angulos confirmados: barrido desde la derecha hasta la izquierda.
 lidar.angMin = -135*pi/180;
@@ -53,11 +43,11 @@ lidar.distGiro = 0.70;     % si hay poco espacio delante, gira en el sitio
 lidar.paredDeseada = 0.75; % distancia lateral aproximada al obstaculo
 
 carpeta = fileparts(mfilename('fullpath'));
-xml = fullfile(carpeta, 'supermercado_apolo.xml');
-if ~isfile(xml), error('Falta supermercado_apolo.xml en esta carpeta.'); end
+xml = fullfile(carpeta, '..', 'mundos', 'supermercado_obstaculo.xml');
+if ~isfile(xml), error('Falta mundos/supermercado_obstaculo.xml.'); end
 [B, estanterias, obstaculos] = leerXML(xml);
 mapaBase = hacerMapa(obstaculos, res, margen);
-% leerXML solo agrega ESTANTERIA y CAJA al mapa. OBSTACULO_MOVIL queda fuera.
+% leerXML solo agrega ESTANTERIA y CAJA al mapa. Carritos y personas quedan fuera.
 
 % Elegir un lateral accesible de cada estanteria, y regresar a base.
 metas = zeros(16,2);
@@ -90,7 +80,7 @@ if soloPlanificar
 end
 
 if exist('apoloGetLaserData','file')==0
-    error('No se encuentran las funciones apolo*.m. Revisa carpetaApolo.');
+    error('No se encuentran las funciones apolo*.m. Ejecuta iniciar.m.');
 end
 barridoInicial = apoloGetLaserData(laser);
 fprintf('LiDAR: %d haces, FOV 270 grados.\n',numel(barridoInicial));
@@ -102,17 +92,6 @@ if ~apoloPlaceMRobot(robot,[base(1:2)' 0],base(3))
 end
 apoloResetOdometry(robot,base');
 
-% La caja existe en el XML; MATLAB cambia su posicion cada 0.1 s.
-% Esta orden no comprueba colisiones. Por eso se limita su movimiento
-% cuando el robot esta demasiado cerca.
-posMovil = [8.25; movil.y];
-sentidoMovil = 1;
-if activarMovil
-    if exist('apoloPlaceXYZ','file')==0
-        error('Falta apoloPlaceXYZ.m en la carpeta de Apolo.');
-    end
-    apoloPlaceXYZ(movil.nombre,posMovil(1),posMovil(2),0);
-end
 apoloUpdate();
 odoAnterior = apoloGetOdometry(robot); odoAnterior = odoAnterior(:);
 assert(numel(odoAnterior)==3,'La odometria debe tener 3 valores.');
@@ -127,7 +106,6 @@ R = diag([1.6250e-4,2.9957e-4]);
 % Historicos para graficas. No intervienen en el control.
 realHist = []; ekfHist = []; odoHist = [];
 velHist = []; libreHist = []; etapaHist = []; evasionHist = [];
-movilHist = [];    % solo para dibujarlo; NO se usa en A*
 totalBalizas = 0; motivo = ''; completadas = 0;
 
 % ---------------------------------------------------------------
@@ -156,20 +134,6 @@ for etapa = 1:16
 
         % Cada ciclo EKF tiene 5 movimientos de 0.1 s.
         for s = 1:subpasos
-            % La caja se mueve, pero JAMAS se anade al mapa de A*.
-            if activarMovil
-                xNuevo = posMovil(1) + sentidoMovil*movil.velocidad*dt;
-                if xNuevo >= movil.xMax
-                    xNuevo = movil.xMax; sentidoMovil = -1;
-                elseif xNuevo <= movil.xMin
-                    xNuevo = movil.xMin; sentidoMovil = 1;
-                end
-                if norm(pose(1:2)-[xNuevo;movil.y]) > movil.distMinima
-                    posMovil(1) = xNuevo;
-                    apoloPlaceXYZ(movil.nombre,posMovil(1),posMovil(2),0);
-                end
-            end
-
             % Control de la ruta habitual (obtenida por A*).
             [vRef,wRef,indice,punto] = seguirRuta(pose,ruta,indice, ...
                                                  mapaBase,vMax);
@@ -236,9 +200,6 @@ for etapa = 1:16
         libreHist(end+1) = libre;              %#ok<AGROW>
         etapaHist(end+1) = etapa;              %#ok<AGROW>
         evasionHist(end+1) = double(evasion.activo); %#ok<AGROW>
-        if activarMovil
-            movilHist(:,end+1) = posMovil;     %#ok<AGROW>
-        end
 
         distancia = norm(X(1:2)-destino(:));
         if distancia < radioLlegada
@@ -272,9 +233,6 @@ if completadas==16
     fprintf('\nMISION TERMINADA: 8 estanterias y 8 regresos a base.\n');
 end
 fprintf('Etapas completadas: %d/16. Balizas utilizadas: %d\n',completadas,totalBalizas);
-if activarMovil
-    fprintf('La caja movil NO estaba incluida en el mapa inicial A*.\n');
-end
 if ~isempty(ekfHist)
     e=ekfHist-realHist; e(3,:)=normalizar(e(3,:));
     eo=odoHist-realHist; eo(3,:)=normalizar(eo(3,:));
@@ -288,19 +246,8 @@ if ~isempty(realHist)
     hReal=plot(realHist(1,:),realHist(2,:),'k-');
     hOdo=plot(odoHist(1,:),odoHist(2,:),'g:');
     hEKF=plot(ekfHist(1,:),ekfHist(2,:),'r-');
-    if ~isempty(movilHist)
-        % Solo una ayuda visual: NO aparece en el mapa de ocupacion A*.
-        hMovil = plot(movilHist(1,:),movilHist(2,:),'--', ...
-            'Color',[1 0.4 0], 'LineWidth',1.5);
-        plot(movilHist(1,end),movilHist(2,end),'s', ...
-            'Color',[1 0.4 0],'MarkerFaceColor',[1 0.4 0]);
-        legend([hBase,hMetas,hReal,hOdo,hEKF,hMovil], ...
-            {'Base','Objetivos','Real','Odometria','EKF','Caja movil'}, ...
-            'Location','southoutside');
-    else
-        legend([hBase,hMetas,hReal,hOdo,hEKF], ...
-            {'Base','Objetivos','Real','Odometria','EKF'},'Location','southoutside');
-    end
+    legend([hBase,hMetas,hReal,hOdo,hEKF], ...
+        {'Base','Objetivos','Real','Odometria','EKF'},'Location','southoutside');
 end
 title(sprintf('Visitas: %d/16 etapas completadas',completadas));
 figure(2); clf;
