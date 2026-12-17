@@ -263,23 +263,173 @@
         </vertex>
       </face>
     </PrismaticPart>
-    <!-- Obstaculo de PRUEBA: NO se incluye en el mapa A*.
-         MATLAB lo mueve lateralmente con apoloPlaceXYZ. -->
-    <PrismaticPart name="OBSTACULO_MOVIL" id="14" height="0.85">
+    <!-- Obstaculos dinamicos: dos carritos de la compra con varias piezas.
+         No se incluyen en el mapa A*. MATLAB mueve cada pieza con apoloPlaceXYZ. -->
+    <!-- CARRITO 1 -->
+    <PrismaticPart name="CARRITO_1_CESTA" id="14" height="0.45">
       <orientation>{0,0,0}</orientation>
-      <position>{8.25,5.45,0}</position>
-      <colour r="1.00" g="0.35" b="0.08" />
-      <face>
-        <vertex>
-          {-0.20,-0.20,0}
-          {0.20,-0.20,0}
-          {0.20,0.20,0}
-          {-0.20,0.20,0}
-        </vertex>
-      </face>
+      <position>{5.20,5.05,0.34}</position>
+      <colour r="0.78" g="0.85" b="0.92" />
+      <face><vertex>{-0.17,-0.14,0}{0.17,-0.14,0}{0.17,0.14,0}{-0.17,0.14,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_1_BASE" id="15" height="0.10">
+      <orientation>{0,0,0}</orientation>
+      <position>{5.20,5.05,0.12}</position>
+      <colour r="0.45" g="0.48" b="0.52" />
+      <face><vertex>{-0.15,-0.12,0}{0.15,-0.12,0}{0.15,0.12,0}{-0.15,0.12,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_1_MANGO" id="16" height="0.08">
+      <orientation>{0,0,0}</orientation>
+      <position>{4.97,5.05,0.78}</position>
+      <colour r="0.95" g="0.20" b="0.12" />
+      <face><vertex>{-0.05,-0.16,0}{0.05,-0.16,0}{0.05,0.16,0}{-0.05,0.16,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_1_RUEDA_DI" id="17" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{5.32,4.95,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_1_RUEDA_DD" id="18" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{5.32,5.15,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_1_RUEDA_TI" id="19" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{5.08,4.95,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_1_RUEDA_TD" id="20" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{5.08,5.15,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <!-- CARRITO 2 -->
+    <PrismaticPart name="CARRITO_2_CESTA" id="21" height="0.45">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.50,10.30,0.34}</position>
+      <colour r="0.78" g="0.85" b="0.92" />
+      <face><vertex>{-0.17,-0.14,0}{0.17,-0.14,0}{0.17,0.14,0}{-0.17,0.14,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_2_BASE" id="22" height="0.10">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.50,10.30,0.12}</position>
+      <colour r="0.45" g="0.48" b="0.52" />
+      <face><vertex>{-0.15,-0.12,0}{0.15,-0.12,0}{0.15,0.12,0}{-0.15,0.12,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_2_MANGO" id="23" height="0.08">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.27,10.30,0.78}</position>
+      <colour r="0.95" g="0.20" b="0.12" />
+      <face><vertex>{-0.05,-0.16,0}{0.05,-0.16,0}{0.05,0.16,0}{-0.05,0.16,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_2_RUEDA_DI" id="24" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.62,10.20,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_2_RUEDA_DD" id="25" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.62,10.40,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_2_RUEDA_TI" id="26" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.38,10.20,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="CARRITO_2_RUEDA_TD" id="27" height="0.12">
+      <orientation>{0,0,0}</orientation>
+      <position>{11.38,10.40,0.00}</position>
+      <colour r="0.08" g="0.08" b="0.08" />
+      <face><vertex>{-0.035,-0.035,0}{0.035,-0.035,0}{0.035,0.035,0}{-0.035,0.035,0}</vertex></face>
+    </PrismaticPart>
+    <!-- Personas simuladas: cuerpo + brazos + cabeza. Son figuras geometricas
+         con colision y visibles por LiDAR. Dos caminan despacio por el pasillo
+         transversal y dos permanecen quietas fuera de la ruta principal.
+         Ninguna de ellas forma parte de la rejilla A*. -->
+    <PrismaticPart name="PERSONA_1_CUERPO" id="28" height="1.48">
+      <orientation>{0,0,0}</orientation>
+      <position>{4.750,10.430,0.00}</position>
+      <colour r="0.18" g="0.48" b="0.88" />
+      <face><vertex>{-0.160,-0.130,0}{0.160,-0.130,0}{0.160,0.130,0}{-0.160,0.130,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_1_BRAZOS" id="29" height="0.18">
+      <orientation>{0,0,0}</orientation>
+      <position>{4.750,10.430,1.04}</position>
+      <colour r="0.18" g="0.48" b="0.88" />
+      <face><vertex>{-0.270,-0.110,0}{0.270,-0.110,0}{0.270,0.110,0}{-0.270,0.110,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_1_CABEZA" id="30" height="0.24">
+      <orientation>{0,0,0}</orientation>
+      <position>{4.750,10.430,1.48}</position>
+      <colour r="0.96" g="0.75" b="0.60" />
+      <face><vertex>{-0.115,-0.115,0}{0.115,-0.115,0}{0.115,0.115,0}{-0.115,0.115,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_2_CUERPO" id="31" height="1.48">
+      <orientation>{0,0,0}</orientation>
+      <position>{12.200,10.430,0.00}</position>
+      <colour r="0.82" g="0.25" b="0.46" />
+      <face><vertex>{-0.160,-0.130,0}{0.160,-0.130,0}{0.160,0.130,0}{-0.160,0.130,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_2_BRAZOS" id="32" height="0.18">
+      <orientation>{0,0,0}</orientation>
+      <position>{12.200,10.430,1.04}</position>
+      <colour r="0.82" g="0.25" b="0.46" />
+      <face><vertex>{-0.270,-0.110,0}{0.270,-0.110,0}{0.270,0.110,0}{-0.270,0.110,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_2_CABEZA" id="33" height="0.24">
+      <orientation>{0,0,0}</orientation>
+      <position>{12.200,10.430,1.48}</position>
+      <colour r="0.65" g="0.40" b="0.27" />
+      <face><vertex>{-0.115,-0.115,0}{0.115,-0.115,0}{0.115,0.115,0}{-0.115,0.115,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_3_CUERPO" id="34" height="1.48">
+      <orientation>{0,0,0}</orientation>
+      <position>{2.200,4.650,0.00}</position>
+      <colour r="0.20" g="0.66" b="0.40" />
+      <face><vertex>{-0.160,-0.130,0}{0.160,-0.130,0}{0.160,0.130,0}{-0.160,0.130,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_3_BRAZOS" id="35" height="0.18">
+      <orientation>{0,0,0}</orientation>
+      <position>{2.200,4.650,1.04}</position>
+      <colour r="0.20" g="0.66" b="0.40" />
+      <face><vertex>{-0.270,-0.110,0}{0.270,-0.110,0}{0.270,0.110,0}{-0.270,0.110,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_3_CABEZA" id="36" height="0.24">
+      <orientation>{0,0,0}</orientation>
+      <position>{2.200,4.650,1.48}</position>
+      <colour r="0.87" g="0.62" b="0.44" />
+      <face><vertex>{-0.115,-0.115,0}{0.115,-0.115,0}{0.115,0.115,0}{-0.115,0.115,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_4_CUERPO" id="37" height="1.48">
+      <orientation>{0,0,0}</orientation>
+      <position>{13.850,4.750,0.00}</position>
+      <colour r="0.70" g="0.52" b="0.18" />
+      <face><vertex>{-0.160,-0.130,0}{0.160,-0.130,0}{0.160,0.130,0}{-0.160,0.130,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_4_BRAZOS" id="38" height="0.18">
+      <orientation>{0,0,0}</orientation>
+      <position>{13.850,4.750,1.04}</position>
+      <colour r="0.70" g="0.52" b="0.18" />
+      <face><vertex>{-0.270,-0.110,0}{0.270,-0.110,0}{0.270,0.110,0}{-0.270,0.110,0}</vertex></face>
+    </PrismaticPart>
+    <PrismaticPart name="PERSONA_4_CABEZA" id="39" height="0.24">
+      <orientation>{0,0,0}</orientation>
+      <position>{13.850,4.750,1.48}</position>
+      <colour r="0.92" g="0.73" b="0.56" />
+      <face><vertex>{-0.115,-0.115,0}{0.115,-0.115,0}{0.115,0.115,0}{-0.115,0.115,0}</vertex></face>
     </PrismaticPart>
     <Pioneer3ATSim name="Pioneer3AT" id="13">
-      <position>{6.15,2.82,0}</position>      <!--yaw = pi/2: mira hacia +y, hacia el interior del supermercado-->
+      <position>{8,1.1,0}</position>
+      <!--yaw = pi/2: mira hacia +y, hacia el interior del supermercado-->
       <orientation>{0,0,1.5708}</orientation>
     </Pioneer3ATSim>
     <!--Sensor Sick LMS100Sim: sintaxis documentada en EjemploUso.pdf pagina 4; posicion relativa a Pioneer3AT.-->
